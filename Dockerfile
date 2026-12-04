@@ -12,8 +12,9 @@ ARG N8N_BASE_IMAGE=dhi.io/node:24.22.1-alpine3.24-dev
 
 # Source stage: only used to provide the apk binary the official image strips
 # out. We take the statically linked apk.static rather than /sbin/apk: since
-# apk-tools 3, /sbin/apk links against libapk.so.3 and libssl.so.3, which the
-# official image removes along with apk-tools, so the dynamic binary can't run.
+# apk-tools 3, /sbin/apk is dynamically linked (libapk.so.3 is removed along
+# with apk-tools), so copying it means chasing whichever shared libraries the
+# official image strips next. apk.static has no such dependencies.
 FROM ${N8N_BASE_IMAGE} AS apk-src
 USER root
 RUN apk add --no-cache apk-tools-static
